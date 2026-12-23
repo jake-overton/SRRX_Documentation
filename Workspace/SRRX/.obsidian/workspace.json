@@ -4,17 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "a3db08bb194ef60b",
+        "id": "5fa1140d3cfdcb2e",
         "type": "tabs",
         "children": [
           {
-            "id": "6bd24994095283f2",
+            "id": "2f81964c90bbe00d",
             "type": "leaf",
             "state": {
-              "type": "smart-release-notes-view",
+              "type": "empty",
               "state": {},
-              "icon": "file-text",
-              "title": "Release Notes"
+              "icon": "lucide-file",
+              "title": "New tab"
             }
           }
         ]
@@ -216,7 +216,7 @@
       "smart-lookup:Smart Lookup: Open lookup view": false
     }
   },
-  "active": "6bd24994095283f2",
+  "active": "2f81964c90bbe00d",
   "lastOpenFiles": [
     "02_Owner's Manual/⚡Electrical-and-Wiring/🔌Master Electrical Architecture & Workbench Standards.md",
     "02_Owner's Manual/⚡Electrical-and-Wiring/Silver Ridge Railway V13.jpg",
