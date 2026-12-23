@@ -19,9 +19,11 @@
   "gitignore_exclusions": [
     ".gsheet",
     ".gdoc",
-    ".gslides"
+    ".gslides",
+    ".smart-env/",
+    ".obsidian/workspace.json"
   ],
-  "gitignore_exclusions_updated_at": 1787585529084,
+  "gitignore_exclusions_updated_at": 1797991203795,
   "language": "en",
   "re_import_wait_time": 13,
   "smart_chat_threads": {
