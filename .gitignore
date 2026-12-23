@@ -1,3 +1,6 @@
 *.gsheet
 *.gdoc
 *.gslides
+.smart-env/
+.obsidian/workspace.json
+
