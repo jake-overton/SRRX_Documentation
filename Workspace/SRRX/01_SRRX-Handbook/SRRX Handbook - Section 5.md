@@ -13,7 +13,7 @@ The relationship between the two towns is one of quiet interdependence. PVJ prov
 
 Between them lies the National Park District, a protected corridor that shapes the character of everything it touches. The park is not a community in the conventional sense, but it has a human presence — rangers, seasonal workers, trail crews, and the steady flow of visitors that the Valley Flyer brings through the gorge and across the mountain slopes each summer. The park's relationship with the SRRX is one of the railroad's most important and most carefully maintained partnerships.
 
-> **[SRRX Figure]** Figure — The two communities and the railroad that connects them
+> *[SRRX Figure]* Figure — The two communities and the railroad that connects them
 > *[SRRX Caption]* Pine Valley Junction and Silver Ridge are connected by the SRRX and shaped by it — two towns with different characters but a shared dependence on the mountain railroad.
 
 ## 5.2. Pine Valley Junction — The Railroad Town

@@ -1,5 +1,6 @@
 {
   "theme": "moonstone",
   "accentColor": "",
-  "cssTheme": "Kakano"
+  "cssTheme": "Kakano",
+  "showRibbon": true
 }

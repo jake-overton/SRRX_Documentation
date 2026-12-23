@@ -1,3 +1,8 @@
+---
+cover: "[[Silver Ridge Railway V12-wiring.png]]"
+tags:
+  - Turnout_switch_panel
+---
 # 1. Power Supply & Command Infrastructure
 
 #### **Command Station:** 
@@ -10,7 +15,7 @@ Configured via DCC-EX TrackManager for initial layout construction, track-testin
 **Physical Bus Separation:** * The **14 AWG Red/Black DCC Track Bus** runs along the **south side** of the L-girder web.
 - The **14 AWG Yellow/White 12VDC Accessory Bus** runs along the **north side** of the L-girder web to completely eliminate crosstalk and inductive interference.
 
-![[Silver Ridge Railway V12-wiring.png]]
+![[Silver Ridge Railway V13.jpg]]
 # 2. Track Power & Short Protection
 #### #1003 Bulb Strategy
 - **Current Limiting Architecture:** The layout is divided into 8 active isolated track districts.   
@@ -20,7 +25,7 @@ Configured via DCC-EX TrackManager for initial layout construction, track-testin
     - **Thermal & Component Safety:** The #1003 bulb chokes short-circuit current to $\sim0.94\text{A}$ (12W), preventing melted N-scale Delrin tie strips or spot-welded wheelsets while keeping current well under the CSB1's 5A trip limit.
     - **Self-Resetting Diagnostics:** The illuminated bulb provides an instant visual fault indicator at the benchwork edge and extinguishes automatically when the short clears.
 
-![[SRRX 1003 Short Protection Wiring.jpg]]
+![[SRRX 1003 Short Protection Wiring.png]]
 
 ![[SRRX Wiring schemas.jpg]]
 # 3. Wire Gauges & Color Coding Standards
@@ -36,7 +41,8 @@ Configured via DCC-EX TrackManager for initial layout construction, track-testin
 
 - **Crimping Standard:** T-taps connecting 14 AWG main lines to 24 AWG CAT5 lines require a yellow tap and red spade. All stranded 24 AWG LAN wires must be **hex/square-crimped with ferrules** before insertion into spade clamps or nylon terminal strips.
 # 4. Turnout Mechanics & Tortoise Switch Machines
-- **Vintage Peco Electrofrogs:**
+- **Vintage Peco Insulfrogs:**
+    - ***NOTE: These turnouts are not compatible with Tortoise switch machines. Because the spring cannot be accessed and therefore disabled, there is not enough tension in the wire to throw the switch reliably. Alternative methods must be used (as of Nov 2026 they have not been investigated) such as manual throws, with or without remote levers, or servo motors with steel rods.***
     - Sealed, inaccessible over-center internal springs.
     - **Actuation Wire:** Upgraded to **.032" K&S Music Wire** to overcome internal spring tension cleanly.
     - **Frog Contacts (Pins 3, 4, 5):** **Left unwired** for Peco turnouts with intact springs to eliminate momentary DCC bus shorts during the slow 2-second stall motor throw.
@@ -48,10 +54,10 @@ Configured via DCC-EX TrackManager for initial layout construction, track-testin
     - **Pins 6 & 7 (Aux Switch 2 Logic):** Solid Brown & Brown / White
     - **Pin 5 (Aux Switch 2 Common):** Green / White
     - Pre-wired at the workbench with CAT5 pigtails terminating into 8-position barrier terminal blocks.
-# 5. PVJ Yard Turnout Automation Node
+# 5. Turnout Automation Panel
 #### (I2C Solid-State Architecture)
 - **Layout Turnout Distribution:**
-    - **PVJ Yard (10 Turnouts):** Automated via DCC-EX CSB1 over an I2C Solid-State Node for Engine Driver & JMRI throttle/route alignment.
+    - **PVJ Yard (7 Atlas Turnouts):** Automated via DCC-EX CSB1 over an I2C Solid-State Node for Engine Driver & JMRI throttle/route alignment.
     - **Silver Ridge Mine Branch (3 Turnouts):** Manual local control via DPDT toggle switches on the fascia, matching the slow, deliberate pace of the switchback run.
     - **Silver Ridge Town (4 Turnouts):** Manual or local control on the accessible south front fascia.
 - **The Accessory Switch Node (Bench-Built Chassis):**

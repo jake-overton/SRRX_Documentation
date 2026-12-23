@@ -62,12 +62,12 @@ Intermediate sub-panel translating I2C commands from the CSB1 host into bi-direc
     * ⚠️ Do not assume a color = function mapping holds across boards. Per-board legend below to be completed as each board is finalized.
 * ⚠️**MCP at 0x20 bad terminals:** In testing, the pins on PB0-PB3 became unstable and would not change when thrown or closed. It is assumed that some dead short in the testing process possibly damaged the pins. These two pairs were rerouted to use PA4-PA7 on the second MCP board at 0x21. Assignments in `myAutomation.h` file were changed to reflect this.
 
-| DRV8833 Board # | Turnouts Driven | IN1–IN4 Colors | OUT1–OUT4 Colors | Notes |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| DRV8833 Board # | Turnouts Driven | IN1–IN4 Colors | OUT1–OUT4 Colors | Notes            |
+| :-------------: | :-------------- | :------------- | :--------------- | :--------------- |
+|        1        | 101, 103        |                |                  | West yard ladder |
+|        2        | 105             |                |                  | West yard ladder |
+|        3        |                 |                |                  |                  |
+|        4        |                 |                |                  |                  |
+|        5        |                 |                |                  |                  |
 
 ---

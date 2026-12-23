@@ -18,10 +18,10 @@ The Silver Ridge Railroad (SRRX) electrical infrastructure is engineered around 
 * **Physical Separation:** The 14 AWG DCC track bus is routed strictly along the **south side** of the L-girder web to eliminate inductive noise coupling into DC lines.
 ### 4.2.2 12V DC Accessory Bus & Regulated Sub-Buses
 * **Primary Source:** Dedicated 12V DC, 3A switching wall adapter terminating into 2.1mm × 5.5mm screw-terminal barrel jacks.
-* **Main Accessory Bus:** 14 AWG flexible silicone wire (Yellow = `+12V`, White = `-12V Common`), routed strictly along the **north side** of the L-girder web.
+* **Main Accessory Bus:** 14 AWG flexible silicone wire (Yellow = `+12V`, White = `-12V Common`), routed strictly along the **outside** of the L-girder web.
 * **Voltage Regulation Tiers:**
   * **8.0V DC (Turnout Motor Bus):** Stepped down from 12V via an LM2596 buck converter to supply the  turnout driver panel. Running Tortoise motors at 8V provides quiet, prototypical slow-motion movement and prevents continuous stall heat buildup.
-  * **5.0V / 3.3V DC (Lighting Sub-Buses):** Local buck converters tap the 12V bus via insulation-displacement T-taps to feed LED street lamps, crossing signals, and interior building lighting.
+  * **5.0V / 3.3V DC (Lighting Sub-Buses):** Local buck converters tap the 12V bus via insulation-displacement T-taps to feed LED street lamps, crossing signals, interior building lighting, and nowRail servos, mostly in Silver Ridge.
 * **Diagnostic Monitoring:** Eight (8) digital voltmeter displays (2 each of 4 colors) are mounted on the fascia to track DC voltage health across sectors.
 ### 4.2.3 Structure Quick-Disconnect Protocol
 To eliminate under-table soldering when moving buildings or maintaining scenery:
@@ -50,7 +50,7 @@ Rather than investing in costly electronic breakers (e.g., NCE EB1), the layout 
  - **Rail A (Hot):** Main Bus (14 AWG Red) $\rightarrow$ Pos 8 $\rightarrow$ (#1003 Bulb) $\rightarrow$ Pos 7 $\rightarrow$ Protected Rail A Feed     
  - **Rail B (Common):** Main Bus (14 AWG Black) $\rightarrow$ Pos 5 $\rightarrow$ [Jumper Loop] $\rightarrow$ Pos 6 $\rightarrow$ Protected Rail B Feed
 
-![[SRRX 1003 Short Protection Wiring.jpg]] 
+![[SRRX 1003 Short Protection Wiring.png]] 
 * **Audible Auxiliary Warning (Future Provision):** Light-Dependent Resistor (LDR) sensor boards positioned across from each #1003 lamp will trigger a shared piezo buzzer under the benchwork when any lamp strikes, providing an audible alarm without drawing on track power. ### 4.3.2 Protection Zone Map Both rails are gapped with insulated joiners at all zone boundaries. 
 
 ![[Silver Ridge Railway V12-wiring.png]]

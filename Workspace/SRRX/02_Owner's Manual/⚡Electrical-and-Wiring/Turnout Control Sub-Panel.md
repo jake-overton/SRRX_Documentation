@@ -1,3 +1,8 @@
+---
+tags:
+  - Turnout_switch_panel
+---
+
 ### Overview & Purpose
 
 This assembly serves as an intermediate **Turnout Control Sub-Panel** for the layout. It interfaces between the layout command bus (via a CSB1 interface running I2C/Qwiic) and up to **16 slow-motion switch machines (Tortoise motors)** of which only 10 are initially configured.

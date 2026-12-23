@@ -1,3 +1,9 @@
+---
+tags:
+  - Turnout_switch_panel
+---
+
+
 #### **Q: Does this turnout control panel duplicate commercially available solutions?**
 While commercial turnout decoders exist, virtually none combine your exact architecture: native I2C/Qwiic command integration directly with a DCC-EX CSB1 host** paired with **bipolar H-bridge DC stall-motor drivers** and dedicated, isolated external 12V DC accessory power.
 - **Commercial Stationary DCC Decoders (e.g., NCE Switch-8, Digitrax DS64/DS74):** These listen directly to track DCC packets or proprietary buses (LocoNet, Cab Bus), not raw I2C. They cost significantly more per turnout, siphon power from the track bus (or require proprietary auxiliary taps), and lack the direct VPIN hardware integration that DCC-EX provides via an MCP23017. 

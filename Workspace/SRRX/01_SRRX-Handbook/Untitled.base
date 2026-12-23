@@ -1,0 +1,9 @@
+views:
+  - type: table
+    name: View
+    filters:
+      and:
+        - file.folder.contains("Handbook")
+    order:
+      - file.name
+      - tags

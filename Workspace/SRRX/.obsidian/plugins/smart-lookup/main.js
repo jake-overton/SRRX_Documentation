@@ -912,8 +912,7 @@ var SmartEnv = class {
   /**
    * Waits for either a specific main to be registered in the environment,
    * or (if `opts.main` is not specified) waits for environment collections to load.
-   * @param {object} opts
-   * @param {object} [opts.main] - if set, the function waits until that main is found.
+   * @param {{main?: string, loaded?: boolean}} [opts]
    * @returns {Promise<SmartEnv>} Resolves with the environment instance
    */
   static wait_for(opts = {}) {
@@ -4093,7 +4092,7 @@ var CollectionItem = class _CollectionItem {
   /**
    * @this {CollectionItemThis}
    * @param {Object.<string, *>} [params={}]
-   * @returns {CollectionScoreResult|null}
+   * @returns {CollectionScoreResult|CollectionScoreResult[]|null}
    */
   filter_and_score(params = {}) {
     if (this.filter(params.filter) === false) return null;
@@ -15981,6 +15980,13 @@ var EmbeddingModel = class extends Model {
 // node_modules/obsidian-smart-env/node_modules/smart-models/collections/embedding_models.js
 var EmbeddingModels = class extends Models {
   model_type = "Embedding";
+  new_model(data = {}) {
+    if (data.model_key === void 0) {
+      const provider_adapter_class = this.env_config.providers?.[data.provider_key]?.class;
+      data.model_key = provider_adapter_class?.defaults?.default_model || "";
+    }
+    return super.new_model(data);
+  }
   get default_provider_key() {
     return "transformers";
   }
@@ -30523,7 +30529,7 @@ var smart_env_config = {
     embedding_model: { class: EmbeddingModel, version: "1.0.3" },
     lookup_list: { class: LookupList, version: "1.0.3" },
     smart_block: { class: SmartBlock2, version: 2 },
-    smart_context: { class: SmartContext2, version: "2.1.0" },
+    smart_context: { class: SmartContext2, version: "2.1.1" },
     smart_source: { class: SmartSource2, version: 2 }
   },
   modules: {
@@ -31950,7 +31956,7 @@ var package_default2 = {
   name: "obsidian-smart-env",
   author: "Brian Joseph Petro (\u{1F334} Brian)",
   license: "SEE LICENSE IN LICENSE",
-  version: "3.1.0",
+  version: "3.1.1",
   type: "module",
   description: "Implements Smart Environment best practices for Obsidian.",
   main: "index.js",
@@ -31986,7 +31992,6 @@ var package_default2 = {
     "smart-view": "file:../jsbrains/smart-view"
   },
   devDependencies: {
-    "@xenova/transformers": "latest",
     ava: "^6.3.0",
     dotenv: "^17.2.3",
     eslint: "^9.39.4",
@@ -33398,6 +33403,8 @@ function is_object4(value) {
 // node_modules/obsidian-smart-env/smart_plugin.js
 var SmartPlugin = class extends import_obsidian52.Plugin {
   SmartEnv = SmartEnv2;
+  /** @type {TEnv} Set by `SmartEnv.create_env_getter`. */
+  env;
   /**
    * override in subclass to provide commands.
    * use property key to override commands in further subclasses.
@@ -33493,6 +33500,7 @@ var SmartPlugin = class extends import_obsidian52.Plugin {
   }
   /**
    * @deprecated use SmartEnv.notices instead
+   * @returns {{unload: () => void}}
    */
   get notices() {
     if (this.env?.notices) return this.env.notices;
@@ -33540,8 +33548,16 @@ function write_smart_drag_data(data_transfer, item_or_items) {
 }
 
 // src/collections/lookup_lists.js
+var base = (
+  /** @type {import('jsbrains/smart-types').SmartEnvCollectionConfig} */
+  lookup_lists_default
+);
+var inherited_settings_config = (
+  /** @type {import('jsbrains/smart-types').SettingsConfig} */
+  settings_config6
+);
 var settings_config10 = {
-  ...settings_config6,
+  ...inherited_settings_config,
   results_limit: {
     type: "number",
     name: "Results limit",
@@ -33549,9 +33565,9 @@ var settings_config10 = {
     scope_class: "pro-setting"
   }
 };
-lookup_lists_default.settings_config = settings_config10;
-lookup_lists_default.version = 2;
-var lookup_lists_default2 = lookup_lists_default;
+base.settings_config = settings_config10;
+base.version = 2;
+var lookup_lists_default2 = base;
 
 // src/components/lookup/item_view.css
 var item_view_default = ".lookup-item-view {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n}\n\n.lookup-item-view .lookup-top-bar {\n  display: flex;\n  width: 100%;\n  justify-content: end;\n}\n\n.lookup-item-view .lookup-actions {\n  display: flex;\n  flex-direction: row;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 0.5rem;\n}\n\n.lookup-item-view .lookup-query-form {\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n}\n\n.lookup-item-view .lookup-query-label {\n  font-size: 0.75rem;\n  font-weight: 600;\n  letter-spacing: 0.03em;\n  text-transform: uppercase;\n  color: var(--text-muted);\n}\n\n.lookup-item-view .lookup-query-input {\n  resize: vertical;\n  min-height: 5rem;\n  padding: 0.75rem;\n  border-radius: var(--radius-m);\n  border: 1px solid var(--background-modifier-border);\n  background-color: var(--background-secondary);\n  color: var(--text-normal);\n  font-size: 0.95rem;\n  line-height: 1.5;\n}\n\n.lookup-item-view .lookup-query-input:focus {\n  outline: none;\n  border-color: var(--interactive-accent);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 30%, transparent);\n}\n\n.lookup-item-view .lookup-query-controls {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n}\n\n.lookup-item-view .lookup-query-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n  color: var(--text-muted);\n  font-size: 0.85rem;\n}\n\n.lookup-item-view .lookup-query-toggle input {\n  margin: 0;\n}\n\n.lookup-item-view .lookup-query-submit {\n  margin-left: auto;\n}\n\n.lookup-item-view .smart-lookup-list-container {\n  display: flex;\n  flex-direction: column;\n  gap: 0.5rem;\n}\n\n.lookup-item-view .lookup-query-status {\n  display: flex;\n  align-items: center;\n  gap: 0.75rem;\n  min-height: 2rem;\n  padding: 0.5rem 0;\n  color: var(--text-muted);\n}\n\n.lookup-item-view .lookup-query-status progress {\n  width: 3rem;\n  height: 0.5rem;\n  flex: 0 0 auto;\n}\n";
@@ -33595,7 +33611,10 @@ async function render28(lookup_list, opts = {}) {
   this.apply_style_sheet(styles_default2);
   const html = await build_html26.call(this, lookup_list, opts);
   const frag = this.create_doc_fragment(html);
-  const container = frag.firstElementChild;
+  const container = (
+    /** @type {LookupListElement} */
+    frag.firstElementChild
+  );
   post_process25.call(this, lookup_list, container, opts);
   return container;
 }
@@ -33646,7 +33665,11 @@ function build_lookup_list_menu(lookup_list, params = {}) {
 }
 function get_lookup_app(lookup_list, params = {}) {
   const env = lookup_list?.env;
-  return params.app || params.view?.plugin?.app || params.view?.app || env?.smart_lookup_plugin?.app || env?.plugin?.app || env?.main?.app || env?.obsidian_app || globalThis.app || null;
+  return (
+    /** @type {import('obsidian').App|null} */
+    params.app || params.view?.plugin?.app || params.view?.app || env?.smart_lookup_plugin?.app || env?.plugin?.app || env?.main?.app || env?.obsidian_app || /** @type {Window & {app?: import('obsidian').App}} */
+    activeWindow.app || null
+  );
 }
 function show_menu(menu, event, anchor_el) {
   if (event?.type === "contextmenu" && typeof MouseEvent !== "undefined" && event instanceof MouseEvent) {
@@ -33723,18 +33746,43 @@ async function render29(view, params = {}) {
   this.apply_style_sheet(item_view_default);
   const html = await build_html27.call(this, view, params);
   const frag = this.create_doc_fragment(html);
-  const container = frag.querySelector(".lookup-item-view");
+  const container = (
+    /** @type {HTMLElement} */
+    frag.querySelector(".lookup-item-view")
+  );
   post_process26.call(this, view, container, params);
   return container;
 }
 async function post_process26(view, container, params = {}) {
-  const query_input = container.querySelector(".lookup-query-input");
-  const query_form = container.querySelector(".lookup-query-form");
-  const auto_submit_input = container.querySelector(".lookup-query-auto-submit");
-  const submit_btn = container.querySelector(".lookup-query-submit");
-  const menu_button = container.querySelector('[data-action="open-menu"]');
-  const list_container = container.querySelector(".smart-lookup-list-container");
-  const app2 = view?.plugin?.app || view?.app || view?.env?.plugin?.app || view?.env?.obsidian_app || globalThis.app || null;
+  const query_input = (
+    /** @type {HTMLTextAreaElement} */
+    container.querySelector(".lookup-query-input")
+  );
+  const query_form = (
+    /** @type {HTMLFormElement} */
+    container.querySelector(".lookup-query-form")
+  );
+  const auto_submit_input = (
+    /** @type {HTMLInputElement} */
+    container.querySelector(".lookup-query-auto-submit")
+  );
+  const submit_btn = (
+    /** @type {HTMLButtonElement} */
+    container.querySelector(".lookup-query-submit")
+  );
+  const menu_button = (
+    /** @type {HTMLButtonElement} */
+    container.querySelector('[data-action="open-menu"]')
+  );
+  const list_container = (
+    /** @type {HTMLElement} */
+    container.querySelector(".smart-lookup-list-container")
+  );
+  const app2 = (
+    /** @type {import('jsbrains/smart-types').LookupApp|null} */
+    view?.plugin?.app || view?.app || view?.env?.plugin?.app || view?.env?.obsidian_app || /** @type {Window & {app?: import('jsbrains/smart-types').LookupApp}} */
+    activeWindow.app || null
+  );
   const state = {
     last_query: null,
     active_request_id: 0,
@@ -33972,6 +34020,23 @@ function register_item_drag(container, item, params = {}) {
 }
 
 // src/components/lookup/v3/list_item.js
+var get_item_display_name3 = (
+  /** @type {import('jsbrains/smart-types').LookupGetItemDisplayName} */
+  /** @type {unknown} */
+  get_item_display_name2
+);
+var register_item_hover_popover2 = (
+  /** @type {import('jsbrains/smart-types').LookupRegisterItemHoverPopover} */
+  register_item_hover_popover
+);
+var register_item_drag2 = (
+  /** @type {import('jsbrains/smart-types').LookupRegisterItemDrag} */
+  register_item_drag
+);
+var open_source2 = (
+  /** @type {import('jsbrains/smart-types').LookupOpenSource} */
+  open_source
+);
 async function build_html28(result, params = {}) {
   const item = result.item;
   const env = item.env;
@@ -34005,7 +34070,10 @@ async function build_html28(result, params = {}) {
 async function render30(result_scope, params = {}) {
   let html = await build_html28.call(this, result_scope, params);
   const frag = this.create_doc_fragment(html);
-  const container = frag.querySelector(".lookup-result");
+  const container = (
+    /** @type {HTMLElement} */
+    frag.querySelector(".lookup-result")
+  );
   post_process27.call(this, result_scope, container, params);
   return container;
 }
@@ -34018,8 +34086,16 @@ async function post_process27(result_scope, container, params = {}) {
   if (!should_render_markdown) container.classList.add("lookup-result-plaintext");
   const render_result = async (_result_elm) => {
     if (!_result_elm.querySelector("li").innerHTML) {
-      const collection_key = _result_elm.dataset.collection;
-      const entity = env[collection_key].get(_result_elm.dataset.path);
+      const collection_key = (
+        /** @type {string} */
+        _result_elm.dataset.collection
+      );
+      const collection = (
+        /** @type {Record<string, import('jsbrains/smart-types').LookupItemCollection>} */
+        /** @type {unknown} */
+        env[collection_key]
+      );
+      const entity = collection.get(_result_elm.dataset.path);
       let markdown;
       if (should_render_embed(entity)) markdown = `${entity.embed_link}
 
@@ -34035,10 +34111,10 @@ ${await entity.read()}`;
   toggle_fold_elm.addEventListener("click", toggle_result);
   const event_key_domain = params.event_key_domain || "lookup";
   const drag_event_key = `${event_key_domain}:drag_result`;
-  register_item_drag(container, item, { drag_event_key });
-  register_item_hover_popover(container, item, { event_key_domain });
+  register_item_drag2(container, item, { drag_event_key });
+  register_item_hover_popover2(container, item, { event_key_domain });
   container.addEventListener("click", (event) => {
-    open_source(item, event);
+    open_source2(item, event);
     item.emit_event(`${event_key_domain}:open_result`, { event_source: "lookup-v3-list-item" });
   });
   container.addEventListener("contextmenu", (event) => {
@@ -34056,11 +34132,18 @@ ${await entity.read()}`;
   });
   const observer = new MutationObserver((mutations) => {
     const has_expansion_change = mutations.some((mutation) => {
-      const target = mutation.target;
-      return mutation.attributeName === "class" && mutation.oldValue?.includes("sc-collapsed") !== target.classList.contains("sc-collapsed");
+      const target2 = (
+        /** @type {HTMLElement} */
+        mutation.target
+      );
+      return mutation.attributeName === "class" && mutation.oldValue?.includes("sc-collapsed") !== target2.classList.contains("sc-collapsed");
     });
-    if (has_expansion_change && !mutations[0].target.classList.contains("sc-collapsed")) {
-      render_result(mutations[0].target);
+    const target = (
+      /** @type {HTMLElement} */
+      mutations[0].target
+    );
+    if (has_expansion_change && !target.classList.contains("sc-collapsed")) {
+      render_result(target);
     }
   });
   observer.observe(container, {
@@ -34074,7 +34157,10 @@ ${await entity.read()}`;
   return container;
 }
 function get_result_header_html(score, item, component_settings = {}) {
-  const raw_parts = get_item_display_name2(item, component_settings).split(DISPLAY_SEPARATOR).filter(Boolean);
+  const raw_parts = (
+    /** @type {string} */
+    get_item_display_name3(item, component_settings).split(DISPLAY_SEPARATOR).filter(Boolean)
+  );
   const parts = format_item_parts(raw_parts, item?.lines);
   const name = parts.pop();
   const formatted_score = typeof score === "number" ? score.toFixed(2) : score;
@@ -34111,7 +34197,14 @@ function process_for_rendering(content) {
 function toggle_result(event) {
   event.preventDefault();
   event.stopPropagation();
-  const _result_elm = event.target.closest(".lookup-result");
+  const target = (
+    /** @type {HTMLElement} */
+    event.target
+  );
+  const _result_elm = (
+    /** @type {HTMLElement} */
+    target.closest(".lookup-result")
+  );
   _result_elm.classList.toggle("sc-collapsed");
 }
 var settings_config11 = {
@@ -34192,6 +34285,7 @@ var action_scope3 = {
 };
 var tool2 = {
   name: "smart_lookup_query",
+  /** @param {import('jsbrains/smart-types').LookupActionContext} context */
   when({ env }) {
     return Boolean(env.lookup_lists);
   },
@@ -34228,9 +34322,7 @@ function lookup_list_send_to_smart_context() {
     });
     return true;
   }
-  const open_url = globalThis.activeWindow?.open || globalThis.window?.open || globalThis.open;
-  if (typeof open_url !== "function") return false;
-  open_url(SMART_CONTEXT_URL, "_external");
+  activeWindow.open(SMART_CONTEXT_URL, "_external");
   return true;
 }
 var menus18 = {
@@ -34255,9 +34347,7 @@ function lookup_list_send_to_smart_graph() {
     });
     return true;
   }
-  const open_url = globalThis.activeWindow?.open || globalThis.window?.open || globalThis.open;
-  if (typeof open_url !== "function") return false;
-  open_url(SMART_GRAPH_URL, "_external");
+  activeWindow.open(SMART_GRAPH_URL, "_external");
   return true;
 }
 var menus19 = {
@@ -34290,12 +34380,15 @@ function lookup_open_view(params = {}) {
 var commands4 = {
   "smart-lookup-view": {
     name: "Open: Lookup view",
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     register_when({ plugin }) {
       return plugin.manifest.id === "smart-lookup";
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     params({ plugin }) {
       return { plugin };
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     get_scope({ env }) {
       return env.lookup_lists;
     }
@@ -34303,18 +34396,22 @@ var commands4 = {
   [LOOKUP_SELECTION_COMMAND_ID]: {
     name: "Search selection with Smart Lookup",
     context: "editor",
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     register_when({ plugin }) {
       return plugin.manifest.id === "smart-lookup";
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     params({ plugin, editor }) {
       return {
         plugin,
         query: sanitize_query(editor?.getSelection?.())
       };
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     get_scope({ env }) {
       return env.lookup_lists;
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     when({ params }) {
       return Boolean(params.query);
     }
@@ -34324,6 +34421,7 @@ var menus20 = {
   "lookup:editor_menu": {
     title: "Search selection with Smart Lookup",
     icon: "smart-lookup",
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     when({ params }) {
       return Boolean(params.query);
     }
@@ -34333,12 +34431,15 @@ var ribbon_icons = {
   lookup: {
     icon_name: "smart-lookup",
     description: "Smart Lookup: Open lookup view",
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     register_when({ plugin }) {
       return plugin.manifest.id === "smart-lookup";
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     params({ plugin }) {
       return { plugin };
     },
+    /** @param {import('jsbrains/smart-types').LookupActionContext} context */
     get_scope({ env }) {
       return env.lookup_lists;
     }
@@ -34353,33 +34454,42 @@ var smart_env_config3 = {
   items: {},
   modules: {},
   components: {
-    lookup_item_view: { render: render29, version: "3.1.0" },
-    lookup_v3_list: { render: render28, version: "3.1.0" },
-    lookup_v3_list_item: { render: render30, settings_config: settings_config11, version: "3.1.0" }
+    lookup_item_view: { render: render29, version: "3.1.1" },
+    lookup_v3_list: { render: render28, version: "3.1.1" },
+    lookup_v3_list_item: { render: render30, settings_config: settings_config11, version: "3.1.1" }
   },
   actions: {
-    lookup_list_query: { action: lookup_list_query, display_name: display_name10, display_description: display_description6, action_scope: action_scope3, tool: tool2, input_schema: input_schema2, output_schema: output_schema2, version: "3.1.0" },
+    lookup_list_query: { action: lookup_list_query, display_name: display_name10, display_description: display_description6, action_scope: action_scope3, tool: tool2, input_schema: input_schema2, output_schema: output_schema2, version: "3.1.1" },
     lookup_list_send_to_smart_context: { action: lookup_list_send_to_smart_context, menus: menus18, version: version2 },
     lookup_list_send_to_smart_graph: { action: lookup_list_send_to_smart_graph, menus: menus19, version: version3 },
-    lookup_open_view: { action: lookup_open_view, commands: commands4, ribbon_icons, menus: menus20, version: "3.1.0" }
+    lookup_open_view: { action: lookup_open_view, commands: commands4, ribbon_icons, menus: menus20, version: "3.1.1" }
   }
 };
 
 // src/views/settings_tab.js
+var render_lookup_settings_config = (
+  /** @type {import('jsbrains/smart-types').LookupRenderSettingsConfig} */
+  render_settings_config
+);
 var SmartLookupSettingsTab = class extends SmartPluginSettingsTab {
+  /** @param {HTMLElement} container */
   async render_plugin_settings(container) {
     if (!container) return;
     container.empty?.();
-    const lookup_container = container.createDiv({
-      cls: "smart-lookup-settings__section",
-      attr: { "data-section-key": "lookup_lists" }
-    });
+    const env = this.env;
+    const lookup_container = (
+      /** @type {HTMLElement} */
+      container.createDiv({
+        cls: "smart-lookup-settings__section",
+        attr: { "data-section-key": "lookup_lists" }
+      })
+    );
     const lookup_lists_settings_config = () => {
-      return this.env.lookup_lists?.settings_config || this.env.config.collections.lookup_lists.settings_config;
+      return env.lookup_lists?.settings_config || env.config.collections.lookup_lists.settings_config;
     };
-    render_settings_config(
+    render_lookup_settings_config(
       lookup_lists_settings_config,
-      this.env.lookup_lists,
+      env.lookup_lists,
       lookup_container,
       {
         default_group_name: "Lookup lists",
@@ -34416,8 +34526,16 @@ var LookupItemView = class extends SmartItemView {
   static get icon_name() {
     return "smart-lookup";
   }
-  async render_view(lookup_params, container = this.container) {
-    const frag = await this.env.smart_components.render_component("lookup_item_view", this, lookup_params);
+  /**
+   * @param {import('jsbrains/smart-types').LookupComponentParams} [lookup_params]
+   * @param {HTMLElement} [container]
+   */
+  async render_view(lookup_params, container = (
+    /** @type {HTMLElement} */
+    this.container
+  )) {
+    const frag = await /** @type {import('jsbrains/smart-types').LookupEnvironment} */
+    this.env.smart_components.render_component("lookup_item_view", this, lookup_params);
     container.empty();
     container.appendChild(frag);
   }
@@ -34494,18 +34612,20 @@ function heading_matches_version({ matcher, heading_text }) {
 }
 
 // releases/latest_release.md
-var latest_release_default = "# Smart Lookup Core v0.3\n\n## Turn the sentence under your cursor into a vault-wide search\n\nSelect a phrase in the note you are reading or writing, run Smart Lookup, and search the vault by meaning without retyping the thought in another pane.\n\nWhen the result set is useful, send it directly into Context or Graph instead of rebuilding the same source list by hand.\n\n![](https://smartconnections.app/assets/lookup-side-pane-ranked-lookup-results-lookup-item-view-with-query-annotated-publication-srgb-007217e7e581-2026-07-29.png)\n\n> Update all installed Smart Plugins together, then restart Obsidian. Smart Lookup Core v0.3 requires Smart Environment v3.\n\n## A better model foundation behind every query\n\nEvery Lookup result begins with the embedding model. Smart Environment v3 gets semantic workflows ready sooner, adds more built-in local models, and lets you switch the active model without restarting Obsidian or deleting the embeddings produced by the model you were using before.\n\nThat gives different vaults more room to choose. Try a lighter model for constrained hardware, a multilingual model for mixed-language notes, or another built-in option without making the experiment irreversible.\n\nLookup now also shows when the selected embedding model is still loading. An empty result pane no longer has to leave you wondering whether the query failed or the model simply is not ready yet.\n\n![](https://smartconnections.app/assets/environment-settings-model-and-embedding-controls-embedding-chat-models-focused-crop-publication-srgb-2982b4f688a4-2026-07-29.png)\n\nLearn more about the release of [Smart Environment v3](https://smartconnections.app/smart-environment/releases/3-0/?utm_source=smart-lookup-release).\n\n## Search from the note instead of interrupting it\n\nSelect editor text and run Smart Lookup from the command palette or context menu. The selection becomes the semantic query, so a promising sentence can turn into a vault-wide retrieval step without a copy-paste detour.\n\nThis keeps Lookup distinct from Connections: Connections starts from the note in view; Lookup starts from the question or phrase you deliberately choose.\n\n## The result list is now a handoff, not an endpoint\n\nOpen one consistent result-list menu and continue with the current set:\n\n- Send it to **Smart Context** when you want to inspect, trim, save, or reuse the sources.\n- Send it to **Smart Graph** when clusters, bridges, and outliers are easier to understand visually.\n- Open or act on individual results without losing the query that produced the list.\n\n![](https://smartconnections.app/assets/lookup-list-menu-core-crop-desktop-2026-07-27.png)\n\n## Before / After\n\n| Before | With Smart Lookup Core v0.3 |\n| --- | --- |\n| A thought in the editor had to be copied into a separate search surface. | Search selected text directly from the note. |\n| Model startup could look like an empty or stalled search. | A loading state explains when the embedding model is not ready yet. |\n| Trying another model risked discarding the earlier embedding set. | Switch models without deleting the embeddings you may want to return to. |\n| The built-in local model choice was narrower. | Choose from more lightweight, multilingual, and experimental options. |\n| Useful results had to be reassembled for Context or Graph. | Send the reviewed result set directly into the next Smart Plugin workflow. |\n\n## Supporting improvements\n\n- Result retrieval now uses the shared Smart Environment action system for more consistent menus and handoffs.\n- A semantic-query action is available to supported tool and automation surfaces without changing Lookup's user-facing job.\n- Smart Environment Stats and source inspection make it easier to diagnose missing or stale indexed material when a query behaves unexpectedly.\n\n## Learn more\n\n- [Smart Lookup documentation](https://smartconnections.app/docs/lookup/?utm_source=smart-lookup-release)\n- [Smart Lookup getting started](https://smartconnections.app/smart-lookup/getting-started/?utm_source=smart-lookup-release)\n- [Smart Lookup FAQ](https://smartconnections.app/smart-lookup/faq/?utm_source=smart-lookup-release)\n\n## Additional notes\n\nAdded: menus to Lookup interface for integration with Context, Graph, and other plugins\n\n\nAdd loading state for embedding model in lookup process\n\n\nRefactor: Update lookup result retrieval to use actions for configurable behavior and improved flexibility\n\n\nAdd lookup_list_query tool action for semantic lookup\n\nAdded: editor command and selection context-menu action to search selected text with Smart Lookup\n\n\nUpdated: Smart Environment v3\n\nUpdated: 2026-08-04\n\n[More details about the latest releases](https://smartconnections.app/smart-lookup/releases/0-3/?utm_source=smart-lookup-release)\n";
+var latest_release_default = "# Smart Lookup Core v0.3\n\n> [!NOTE] What's new in `v0.3.1`\n> Updated: Smart Environment\n\n## Turn the sentence under your cursor into a vault-wide search\n\nSelect a phrase in the note you are reading or writing, run Smart Lookup, and search the vault by meaning without retyping the thought in another pane.\n\nWhen the result set is useful, send it directly into Context or Graph instead of rebuilding the same source list by hand.\n\n![](https://smartconnections.app/assets/lookup-side-pane-ranked-lookup-results-lookup-item-view-with-query-annotated-publication-srgb-007217e7e581-2026-07-29.png)\n\n> Update all installed Smart Plugins together, then restart Obsidian. Smart Lookup Core v0.3 requires Smart Environment v3.\n\n## A better model foundation behind every query\n\nEvery Lookup result begins with the embedding model. Smart Environment v3 gets semantic workflows ready sooner, adds more built-in local models, and lets you switch the active model without restarting Obsidian or deleting the embeddings produced by the model you were using before.\n\nThat gives different vaults more room to choose. Try a lighter model for constrained hardware, a multilingual model for mixed-language notes, or another built-in option without making the experiment irreversible.\n\nLookup now also shows when the selected embedding model is still loading. An empty result pane no longer has to leave you wondering whether the query failed or the model simply is not ready yet.\n\n![](https://smartconnections.app/assets/environment-settings-model-and-embedding-controls-embedding-chat-models-focused-crop-publication-srgb-2982b4f688a4-2026-07-29.png)\n\nLearn more about the release of [Smart Environment v3](https://smartconnections.app/smart-environment/releases/3-0/?utm_source=smart-lookup-release).\n\n## Search from the note instead of interrupting it\n\nSelect editor text and run Smart Lookup from the command palette or context menu. The selection becomes the semantic query, so a promising sentence can turn into a vault-wide retrieval step without a copy-paste detour.\n\nThis keeps Lookup distinct from Connections: Connections starts from the note in view; Lookup starts from the question or phrase you deliberately choose.\n\n## The result list is now a handoff, not an endpoint\n\nOpen one consistent result-list menu and continue with the current set:\n\n- Send it to **Smart Context** when you want to inspect, trim, save, or reuse the sources.\n- Send it to **Smart Graph** when clusters, bridges, and outliers are easier to understand visually.\n- Open or act on individual results without losing the query that produced the list.\n\n![](https://smartconnections.app/assets/lookup-list-menu-core-crop-desktop-2026-07-27.png)\n\n## Before / After\n\n| Before | With Smart Lookup Core v0.3 |\n| --- | --- |\n| A thought in the editor had to be copied into a separate search surface. | Search selected text directly from the note. |\n| Model startup could look like an empty or stalled search. | A loading state explains when the embedding model is not ready yet. |\n| Trying another model risked discarding the earlier embedding set. | Switch models without deleting the embeddings you may want to return to. |\n| The built-in local model choice was narrower. | Choose from more lightweight, multilingual, and experimental options. |\n| Useful results had to be reassembled for Context or Graph. | Send the reviewed result set directly into the next Smart Plugin workflow. |\n\n## Supporting improvements\n\n- Result retrieval now uses the shared Smart Environment action system for more consistent menus and handoffs.\n- A semantic-query action is available to supported tool and automation surfaces without changing Lookup's user-facing job.\n- Smart Environment Stats and source inspection make it easier to diagnose missing or stale indexed material when a query behaves unexpectedly.\n\n## Learn more\n\n- [Smart Lookup documentation](https://smartconnections.app/docs/lookup/?utm_source=smart-lookup-release)\n- [Smart Lookup getting started](https://smartconnections.app/smart-lookup/getting-started/?utm_source=smart-lookup-release)\n- [Smart Lookup FAQ](https://smartconnections.app/smart-lookup/faq/?utm_source=smart-lookup-release)\n\nUpdated: 2026-08-05\n\n[More details about the latest releases](https://smartconnections.app/smart-lookup/releases/0-3/?utm_source=smart-lookup-release)\n";
 
 // src/views/release_notes_view.js
 var ReleaseNotesView2 = class extends ReleaseNotesView {
   static view_type = "smart-lookup-release-notes-view";
   static plugin_id = "smart-lookup";
-  static release_notes_md = latest_release_default;
+  static release_notes_md = (
+    /** @type {string} */
+    latest_release_default
+  );
 };
 
 // src/main.js
 var SmartLookupPlugin = class extends SmartPlugin {
-  SmartEnv = SmartEnv2;
   ReleaseNotesView = ReleaseNotesView2;
   get smart_env_config() {
     if (!this._smart_env_config) {
@@ -34527,7 +34647,6 @@ var SmartLookupPlugin = class extends SmartPlugin {
     this.register_item_views({ skip_command_registration: true });
   }
   onunload() {
-    console.log("Unloading Smart Lookup plugin");
     this.notices?.unload();
     this.env?.unload_main?.(this);
   }
@@ -34536,6 +34655,7 @@ var SmartLookupPlugin = class extends SmartPlugin {
       this.env.build_menu(
         "lookup:editor_menu",
         menu,
+        /** @type {import('obsidian-smart-env').SmartEnv & import('jsbrains/smart-types').LookupEnvironment} */
         this.env.lookup_lists,
         {
           plugin: this,
@@ -34552,3 +34672,5 @@ var SmartLookupPlugin = class extends SmartPlugin {
     await this.check_for_updates();
   }
 };
+
+/* nosourcemap */

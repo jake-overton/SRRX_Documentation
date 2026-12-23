@@ -1,0 +1,19 @@
+views:
+  - type: cards
+    name: Electrics
+    filters:
+      and:
+        - file.folder.contains("Electrical")
+    order:
+      - file.name
+      - tags
+      - file.mtime
+    imageAspectRatio: 0.6
+    cardSize: 150
+    image: file.file
+  - type: cards
+    name: Scenery
+    filters:
+      and:
+        - file.folder.contains("Scenery")
+    image: file.file

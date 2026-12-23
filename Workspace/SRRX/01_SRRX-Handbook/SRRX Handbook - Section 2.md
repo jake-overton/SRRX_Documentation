@@ -18,7 +18,7 @@ The interchange with the connecting Class I railroad at PVJ provides the SRRX's 
 The Pine Valley District also serves as the base for the railroad's helper and switching locomotive, which pulls double duty as the yard switcher during normal operations and as the mine and smelter branch helper when ore runs are scheduled. This arrangement reflects the SRRX's practical philosophy: no locomotive sits idle when there is work to be done.
 
 *[SRRX Figure] Figure — Pine Valley Junction yard and tunnel portals*
-*[SRRX Catption] Pine Valley Junction is the operational hub of the SRRX, where the mainline loop diverges and the mine branch departs.*
+*[SRRX Caption] Pine Valley Junction is the operational hub of the SRRX, where the mainline loop diverges and the mine branch departs.*
 
 ## 2.3. The Timberline District
 When trains depart PVJ through the outer tunnel, they emerge on the east side of the layout and run south along the Silver Ridge River. This stretch forms the Timberline District, a comparatively gentle and scenic segment of the line where the river runs close to the track and the lower slopes of Silver Ridge Mountain rise to the west.
